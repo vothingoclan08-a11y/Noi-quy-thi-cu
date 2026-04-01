@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thử Thách Nội Quy: Mật Mã Học Đường</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+        .fade-in {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .option-btn {
+            transition: all 0.2s ease;
+        }
+        .option-btn:active {
+            transform: scale(0.98);
+        }
+        .shake {
+            animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both;
+        }
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-1px, 0, 0); }
+            20%, 80% { transform: translate3d(2px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-3px, 0, 0); }
+            40%, 60% { transform: translate3d(3px, 0, 0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <!-- Start Screen -->
+    <div id="start-screen" class="bg-white rounded-2xl shadow-xl max-w-2xl w-full p-8 text-center fade-in">
+        <div class="mb-6">
+            <i class="fas fa-school text-5xl text-blue-600"></i>
+        </div>
+        <h1 class="text-3xl font-bold text-gray-800 mb-4">Mật Mã Học Đường</h1>
+        <p class="text-gray-600 mb-6 leading-relaxed">
+            Thử thách kiểm tra kiến thức về Nội quy Kiểm tra, Đánh giá của trường THCS và THPT Đinh Thiện Lý.
+        </p>
+        <div class="bg-blue-50 text-blue-800 p-4 rounded-lg mb-8 text-left inline-block">
+            <ul class="list-disc pl-5 space-y-2 font-medium">
+                <li><i class="fas fa-clock mr-2"></i>Thời gian: 10 phút</li>
+                <li><i class="fas fa-check-circle mr-2 text-green-600"></i>Trả lời ĐÚNG: +10 điểm</li>
+                <li><i class="fas fa-times-circle mr-2 text-red-600"></i>Trả lời SAI: -5 điểm (và được chọn lại)</li>
+            </ul>
+        </div>
+        <br>
+        <button onclick="startGame()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-full shadow-lg hover:shadow-xl transition duration-200 text-lg">
+            BẮT ĐẦU NGAY <i class="fas fa-arrow-right ml-2"></i>
+        </button>
+    </div>
+
+    <!-- Game Screen -->
+    <div id="game-screen" class="bg-white rounded-2xl shadow-xl max-w-3xl w-full p-6 sm:p-8 hidden">
+        <!-- Header: Timer & Score -->
+        <div class="flex justify-between items-center mb-6 pb-4 border-b border-gray-200">
+            <div class="flex items-center text-red-600 font-bold text-lg bg-red-50 px-4 py-2 rounded-full">
+                <i class="fas fa-stopwatch mr-2 animate-pulse"></i>
+                <span id="time-display">10:00</span>
+            </div>
+            <div class="text-gray-500 font-semibold" id="question-tracker">
+                Câu: 1/20
+            </div>
+            <div class="flex items-center text-green-600 font-bold text-lg bg-green-50 px-4 py-2 rounded-full">
+                <i class="fas fa-star mr-2 text-yellow-500"></i>
+                Điểm: <span id="score-display" class="ml-1">0</span>
+            </div>
+        </div>
+
+        <!-- Question Area -->
+        <div id="question-container" class="mb-8 fade-in">
+            <h2 id="question-text" class="text-xl sm:text-2xl font-bold text-gray-800 leading-snug mb-6">
+                <!-- Question loads here -->
+            </h2>
+            <div id="options-container" class="space-y-3">
+                <!-- Options load here -->
+            </div>
+        </div>
+
+        <!-- Footer / Next Button -->
+        <div class="flex justify-end mt-6">
+            <button id="next-btn" onclick="nextQuestion()" class="hidden bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-8 rounded-xl shadow-md transition duration-200">
+                Câu tiếp theo <i class="fas fa-chevron-right ml-2"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- End Screen -->
+    <div id="end-screen" class="bg-white rounded-2xl shadow-xl max-w-md w-full p-8 text-center hidden fade-in">
+        <div class="mb-6">
+            <i class="fas fa-trophy text-6xl text-yellow-400"></i>
+        </div>
+        <h2 class="text-3xl font-bold text-gray-800 mb-2" id="end-title">Hoàn Thành!</h2>
+        <p class="text-gray-500 mb-8">Bạn đã giải mã xong thử thách nội quy.</p>
+        
+        <div class="bg-gray-50 rounded-xl p-6 mb-8 space-y-4">
+            <div class="flex justify-between items-center border-b border-gray-200 pb-2">
+                <span class="text-gray-600 font-medium">Tổng điểm:</span>
+                <span id="final-score" class="text-2xl font-bold text-blue-600">0</span>
+            </div>
+            <div class="flex justify-between items-center border-b border-gray-200 pb-2">
+                <span class="text-gray-600 font-medium">Thời gian hoàn thành:</span>
+                <span id="final-time" class="text-lg font-bold text-gray-800">00:00</span>
+            </div>
+            <div class="flex justify-between items-center">
+                <span class="text-gray-600 font-medium">Lỗi sai (bị trừ điểm):</span>
+                <span id="wrong-count" class="text-lg font-bold text-red-600">0</span>
+            </div>
+        </div>
+
+        <button onclick="location.reload()" class="w-full bg-gray-800 hover:bg-gray-900 text-white font-bold py-3 px-4 rounded-xl shadow-md transition duration-200">
+            <i class="fas fa-redo mr-2"></i> Chơi lại từ đầu
+        </button>
+    </div>
+
+    <!-- Script -->
+    <script>
+        const questions = [
+            {
+                q: "Theo nội quy, thí sinh cần có mặt tại phòng kiểm tra trước giờ thi ít nhất bao nhiêu phút?",
+                options: ["10 phút", "15 phút", "20 phút", "30 phút"],
+                answer: 2
+            },
+            {
+                q: "Nếu thí sinh đến trễ 10 phút tính từ giờ bắt đầu làm bài, thí sinh sẽ được xử lý như thế nào?",
+                options: ["Không được dự thi và nhận điểm 0.", "Làm bài chung với các bạn và được bù thời gian.", "Làm bài kiểm tra riêng và không được bù thời gian.", "Đợi đến ca thi sau để làm bài."],
+                answer: 2
+            },
+            {
+                q: "Thí sinh đến trễ từ bao nhiêu phút trở lên (tính từ giờ làm bài) sẽ không được dự kiểm tra (nhận 0 điểm)?",
+                options: ["10 phút", "15 phút", "20 phút", "30 phút"],
+                answer: 1
+            },
+            {
+                q: "Vật dụng nào sau đây ĐƯỢC PHÉP mang vào phòng kiểm tra?",
+                options: ["Bút bi có thể xóa được", "Đồng hồ thông minh", "Atlas Địa lý có viết thêm công thức", "Máy tính bỏ túi không soạn thảo văn bản"],
+                answer: 3
+            },
+            {
+                q: "Sau khi phát đề, thí sinh có tối đa bao nhiêu phút để báo cáo với giám thị nếu phát hiện đề rách, hỏng, mờ?",
+                options: ["5 phút", "10 phút", "15 phút", "20 phút"],
+                answer: 1
+            },
+            {
+                q: "Nếu thí sinh KHÔNG ghi mã đề vào bài kiểm tra trắc nghiệm, bài thi sẽ bị xử lý ra sao?",
+                options: ["Giám thị sẽ ghi giúp", "Trừ 50% số điểm", "Giám khảo chấm 0 điểm", "Máy chấm ngẫu nhiên"],
+                answer: 2
+            },
+            {
+                q: "Đối với bài thi trắc nghiệm, thí sinh phải dùng bút gì để tô ô tròn số báo danh và đáp án?",
+                options: ["Bút bi xanh", "Bút mực đen", "Bút chì đen", "Bút bất kỳ"],
+                answer: 2
+            },
+            {
+                q: "Khi làm bài thi Tự luận, nếu viết hỏng một phần nội dung, học sinh phải làm gì?",
+                options: ["Dùng bút xóa để che đi", "Dùng bút chì gạch chéo", "Dùng bút mực đang viết để gạch bỏ", "Xé trang đó viết lại"],
+                answer: 2
+            },
+            {
+                q: "Quy định về việc nộp bài và rời phòng đối với buổi thi môn TỰ LUẬN là gì?",
+                options: ["Không được rời phòng cho đến khi hết giờ", "Được rời phòng bất cứ lúc nào nếu xong bài", "Được ra khỏi phòng sau 2/3 thời gian (phải nộp đề và giấy nháp)", "Được mang đề thi ra ngoài sau 30 phút"],
+                answer: 2
+            },
+            {
+                q: "Khi nộp bài kiểm tra, học sinh có cần nộp kèm giấy nháp không?",
+                options: ["Bắt buộc nộp", "Không nộp giấy nháp", "Chỉ nộp khi giám thị yêu cầu", "Kẹp vào giữa bài thi"],
+                answer: 1
+            },
+            {
+                q: "Thí sinh để điện thoại reo trong phòng thi (chưa lấy ra dùng) sẽ bị xử lý kỷ luật ở mức nào?",
+                options: ["Chỉ nhắc nhở", "Trừ 0.5 điểm rèn luyện (Mức B1)", "Trừ 2.0 điểm rèn luyện (Mức B3)", "Đánh giá 0 điểm (Mức B5)"],
+                answer: 1
+            },
+            {
+                q: "Hành vi 'dùng nhiều màu mực trên bài thi' bị xử lý kỷ luật ở mức nào?",
+                options: ["Mức B1 (Trừ 0.5 điểm rèn luyện)", "Mức B2 (Trừ 1.0 điểm rèn luyện)", "Mức B3 (Trừ 2.0 điểm rèn luyện)", "Không bị trừ điểm"],
+                answer: 1
+            },
+            {
+                q: "Học sinh lén mang điện thoại thông minh vào người trong lúc thi sẽ chịu hình phạt nào?",
+                options: ["Trừ 3.0 điểm rèn luyện", "Bài thi 0 điểm và hạnh kiểm tối đa Khá (Mức B5)", "Đình chỉ thi 1 năm", "Trừ 50% điểm toàn bài"],
+                answer: 1
+            },
+            {
+                q: "Hành vi gian lận nào sau đây bị phạt nặng nhất ở mức B6 (0 điểm bài thi, hạnh kiểm tối đa Đạt)?",
+                options: ["Làm bài sau hiệu lệnh hết giờ", "Vẽ bậy vào bài thi", "Nhờ người khác thi thay hoặc làm bài thay", "Mang Atlat có đánh dấu"],
+                answer: 2
+            },
+            {
+                q: "Trong lúc chấm thi, nếu giám khảo phát hiện bài thi có 'đánh dấu' (làm ký hiệu riêng), bài thi đó sẽ bị...",
+                options: ["0 điểm", "Không được chấm điểm", "Trừ 50% điểm toàn bài", "Bị hủy bài thi"],
+                answer: 2
+            },
+            {
+                q: "Phần bài làm tự luận được viết bằng BÚT ĐỎ hoặc BÚT XÓA ĐƯỢC sẽ bị xử lý thế nào?",
+                options: ["Trừ 50% điểm", "Không được giám khảo chấm điểm phần đó", "Được chấm nhưng trừ 1 điểm rèn luyện", "Hủy toàn bộ bài"],
+                answer: 1
+            },
+            {
+                q: "Đối với bài kiểm tra làm sản phẩm (poster, luận), quy định về sử dụng Trí tuệ nhân tạo (AI) là gì?",
+                options: ["Nghiêm cấm hoàn toàn", "Chỉ dùng để tìm hình", "Ghi rõ công cụ và trích dẫn đầy đủ tài liệu do AI tạo ra", "Được phép dùng và không cần báo cáo"],
+                answer: 2
+            },
+            {
+                q: "Khai báo và trích dẫn KHÔNG ĐẦY ĐỦ việc sử dụng AI trong sản phẩm sẽ bị phạt ở mức nào?",
+                options: ["Trừ 1.0 điểm rèn luyện (Mức B2)", "Bài thi 0 điểm", "Trừ 3.0 điểm rèn luyện", "Nhắc nhở"],
+                answer: 0
+            },
+            {
+                q: "Gian lận: Cố tình KHÔNG trích dẫn và KHÔNG khai báo việc sử dụng AI sẽ chịu hình phạt nào?",
+                options: ["Trừ 1 điểm rèn luyện", "Trừ 50% điểm bài làm", "Bài thi 0 điểm, trừ 3 điểm rèn luyện, hạnh kiểm học kỳ tối đa Đạt (Mức B6)", "Đình chỉ học"],
+                answer: 2
+            },
+            {
+                q: "Khi làm tác phẩm phái sinh từ một tác phẩm khác, học sinh bắt buộc phải làm gì?",
+                options: ["Thay đổi ít nhất 50% nội dung", "Xin phép tác giả gốc và trích dẫn nguồn đúng quy định", "Đóng phí bản quyền", "Có chữ ký phụ huynh"],
+                answer: 1
+            }
+        ];
+
+        // Game State Variables
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let timeLeft = 600; // 10 minutes in seconds
+        let timerInterval;
+        let answeredCorrectlyForCurrent = false;
+        let wrongAttemptsCount = 0;
+
+        // DOM Elements
+        const startScreen = document.getElementById('start-screen');
+        const gameScreen = document.getElementById('game-screen');
+        const endScreen = document.getElementById('end-screen');
+        const timeDisplay = document.getElementById('time-display');
+        const scoreDisplay = document.getElementById('score-display');
+        const questionTracker = document.getElementById('question-tracker');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const nextBtn = document.getElementById('next-btn');
+
+        function startGame() {
+            startScreen.classList.add('hidden');
+            gameScreen.classList.remove('hidden');
+            gameScreen.classList.add('fade-in');
+            
+            score = 0;
+            timeLeft = 600;
+            currentQuestionIndex = 0;
+            wrongAttemptsCount = 0;
+            
+            updateScore();
+            loadQuestion();
+            startTimer();
+        }
+
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                updateTimerUI();
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    endGame();
+                }
+            }, 1000);
+        }
+
+        function updateTimerUI() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            timeDisplay.innerText = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            
+            if(timeLeft <= 60) {
+                timeDisplay.parentElement.classList.remove('bg-red-50', 'text-red-600');
+                timeDisplay.parentElement.classList.add('bg-red-600', 'text-white');
+            }
+        }
+
+        function updateScore() {
+            scoreDisplay.innerText = score;
+        }
+
+        function loadQuestion() {
+            answeredCorrectlyForCurrent = false;
+            nextBtn.classList.add('hidden');
+            
+            const currentQ = questions[currentQuestionIndex];
+            questionTracker.innerText = `Câu: ${currentQuestionIndex + 1}/${questions.length}`;
+            questionText.innerText = currentQ.q;
+            
+            // Clear old options
+            optionsContainer.innerHTML = '';
+            
+            // Generate option buttons
+            currentQ.options.forEach((optionText, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn w-full text-left bg-white border-2 border-gray-200 hover:border-blue-400 hover:bg-blue-50 text-gray-700 font-medium p-4 rounded-xl cursor-pointer flex items-center justify-between';
+                
+                btn.innerHTML = `
+                    <span>${String.fromCharCode(65 + index)}. ${optionText}</span>
+                    <i class="icon-indicator fas fa-circle text-gray-300"></i>
+                `;
+                
+                btn.onclick = () => selectOption(btn, index, currentQ.answer);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function selectOption(btn, selectedIndex, correctIndex) {
+            if (answeredCorrectlyForCurrent || btn.disabled) return;
+
+            const icon = btn.querySelector('.icon-indicator');
+
+            if (selectedIndex === correctIndex) {
+                // Correct Answer
+                answeredCorrectlyForCurrent = true;
+                score += 10;
+                updateScore();
+                
+                // Style correct button
+                btn.className = 'option-btn w-full text-left bg-green-500 border-2 border-green-600 text-white font-medium p-4 rounded-xl flex items-center justify-between shadow-lg scale-100';
+                icon.className = 'icon-indicator fas fa-check-circle text-white text-xl';
+                
+                // Disable all other buttons
+                const allBtns = optionsContainer.querySelectorAll('button');
+                allBtns.forEach(b => {
+                    b.disabled = true;
+                    if (b !== btn) {
+                        b.classList.add('opacity-50', 'cursor-not-allowed');
+                        b.classList.remove('hover:border-blue-400', 'hover:bg-blue-50', 'cursor-pointer');
+                    }
+                });
+
+                // Show next button
+                nextBtn.classList.remove('hidden');
+                nextBtn.classList.add('fade-in');
+                
+                if (currentQuestionIndex === questions.length - 1) {
+                    nextBtn.innerHTML = 'Kết thúc <i class="fas fa-flag-checkered ml-2"></i>';
+                    nextBtn.classList.replace('bg-indigo-600', 'bg-green-600');
+                    nextBtn.classList.replace('hover:bg-indigo-700', 'hover:bg-green-700');
+                }
+                
+            } else {
+                // Wrong Answer
+                score -= 5;
+                wrongAttemptsCount++;
+                updateScore();
+                
+                // Style wrong button
+                btn.className = 'option-btn w-full text-left bg-red-100 border-2 border-red-500 text-red-700 font-medium p-4 rounded-xl flex items-center justify-between opacity-80 cursor-not-allowed shake';
+                btn.disabled = true;
+                icon.className = 'icon-indicator fas fa-times-circle text-red-500 text-xl';
+            }
+        }
+
+        function nextQuestion() {
+            if (currentQuestionIndex < questions.length - 1) {
+                currentQuestionIndex++;
+                const gameContainer = document.getElementById('question-container');
+                gameContainer.classList.remove('fade-in');
+                void gameContainer.offsetWidth; // trigger reflow
+                gameContainer.classList.add('fade-in');
+                loadQuestion();
+            } else {
+                endGame();
+            }
+        }
+
+        function endGame() {
+            clearInterval(timerInterval);
+            gameScreen.classList.add('hidden');
+            endScreen.classList.remove('hidden');
+            
+            const timeTaken = 600 - timeLeft;
+            const minutes = Math.floor(timeTaken / 60);
+            const seconds = timeTaken % 60;
+            
+            document.getElementById('final-score').innerText = score;
+            document.getElementById('wrong-count').innerText = `${wrongAttemptsCount} lần`;
+            
+            if (timeLeft <= 0) {
+                document.getElementById('final-time').innerText = "Hết thời gian (10:00)";
+                document.getElementById('end-title').innerText = "Hết giờ!";
+                document.getElementById('end-title').classList.add('text-red-600');
+            } else {
+                document.getElementById('final-time').innerText = `${minutes} phút ${seconds} giây`;
+            }
+        }
+    </script>
+</body>
+</html>
